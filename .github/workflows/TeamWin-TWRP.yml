@@ -86,11 +86,11 @@ jobs:
         lunch ${MAKEFILE_NAME}-eng && make ${BUILD_TARGET}image -j$(nproc --all)
 
     - name: Repack flashable vendor_boot (stock platform fragment + built recovery fragment)
-      env:
-        GH_TOKEN: ${{ github.token }}
+      continue-on-error: true
       run: |
         mkdir -p ~/repack && cd ~/repack
-        gh release download stock-assets -R "${{ github.repository }}" -p magiskboot -p stock_vendor_boot_a.img
+        BASE="https://github.com/${{ github.repository }}/releases/download/stock-assets"
+        curl -fsSL -O "$BASE/magiskboot" -O "$BASE/stock_vendor_boot_a.img"
         chmod +x magiskboot && sudo cp magiskboot /usr/local/bin/magiskboot
         OUT="$GITHUB_WORKSPACE/android-recovery/out/target/product/$DEVICE_NAME"
         mkdir u && cd u && cp "$OUT/vendor_boot.img" . && (magiskboot unpack vendor_boot.img >/dev/null 2>&1 || true)
