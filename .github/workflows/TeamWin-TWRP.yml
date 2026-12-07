@@ -78,6 +78,11 @@ jobs:
         git clone "${{ inputs.DEVICE_TREE }}" -b "${{ inputs.DEVICE_TREE_BRANCH }}" "./$DEVICE_PATH"
         echo "COMMIT_ID=$(git -C "$DEVICE_PATH" rev-parse HEAD)" >> $GITHUB_ENV
 
+    - name: Patch TWRP (on-demand /data size walk for fast startup)
+      continue-on-error: true
+      run: |
+        python3 "android-recovery/$DEVICE_PATH/tools/patch_twrp_datawalk.py" android-recovery/bootable/recovery
+
     - name: Building Image
       run: |
         cd android-recovery
