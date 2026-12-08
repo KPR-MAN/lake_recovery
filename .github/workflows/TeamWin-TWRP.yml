@@ -121,5 +121,5 @@ jobs:
           Build: ${{ env.MANIFEST_BRANCH }}
           Device: [Device Tree/Branch](${{ inputs.DEVICE_TREE }}/tree/${{ inputs.DEVICE_TREE_BRANCH }})
           Commit: [${{ env.COMMIT_ID }}](${{ inputs.DEVICE_TREE }}/commit/${{ env.COMMIT_ID }})
-        prerelease: false
-        make_latest: true
+        prerelease: true
+        make_latest: false
