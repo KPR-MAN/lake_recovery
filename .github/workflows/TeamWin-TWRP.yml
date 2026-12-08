@@ -90,18 +90,6 @@ jobs:
         export ALLOW_MISSING_DEPENDENCIES=true
         lunch ${MAKEFILE_NAME}-eng && make ${BUILD_TARGET}image -j$(nproc --all)
 
-    - name: Repack flashable vendor_boot (stock platform fragment + built recovery fragment)
-      continue-on-error: true
-      run: |
-        mkdir -p ~/repack && cd ~/repack
-        BASE="https://github.com/${{ github.repository }}/releases/download/stock-assets"
-        curl -fsSL -O "$BASE/magiskboot" -O "$BASE/stock_vendor_boot_a.img"
-        chmod +x magiskboot && sudo cp magiskboot /usr/local/bin/magiskboot
-        OUT="$GITHUB_WORKSPACE/android-recovery/out/target/product/$DEVICE_NAME"
-        mkdir u && cd u && cp "$OUT/vendor_boot.img" . && (magiskboot unpack vendor_boot.img >/dev/null 2>&1 || true)
-        test -f vendor_ramdisk/recovery.cpio
-        bash "$GITHUB_WORKSPACE/android-recovery/$DEVICE_PATH/repack_vendor_boot.sh" ~/repack/stock_vendor_boot_a.img vendor_ramdisk/recovery.cpio "$OUT/vendor_boot_flashable.img"
-
     - name: Set Build Date
       run: echo "BUILD_DATE=$(date +%Y%m%d)" >> $GITHUB_ENV
 
@@ -111,7 +99,6 @@ jobs:
       with:
         files: |
           android-recovery/out/target/product/${{ env.DEVICE_NAME }}/vendor_boot.img
-          android-recovery/out/target/product/${{ env.DEVICE_NAME }}/vendor_boot_flashable.img
           android-recovery/out/target/product/${{ env.DEVICE_NAME }}/*installer*zip
           android-recovery/out/target/product/${{ env.DEVICE_NAME }}/ramdisk-recovery.*
           android-recovery/out/target/product/${{ env.DEVICE_NAME }}/vbmeta.*
