@@ -81,7 +81,7 @@ jobs:
     - name: Patch TWRP (on-demand /data size walk for fast startup)
       continue-on-error: true
       run: |
-        python3 "android-recovery/$DEVICE_PATH/tools/patch_twrp_datawalk.py" android-recovery/bootable/recovery
+        python3 "$GITHUB_WORKSPACE/tools/patch_twrp_datawalk.py" android-recovery/bootable/recovery
 
     - name: Building Image
       run: |
