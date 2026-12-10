@@ -6,7 +6,7 @@ on:
       DEVICE_TREE:
         description: 'Custom Recovery Tree'
         required: true
-        default: 'https://github.com/KPR-MAN/recovery_tree_device_xiaomi_lake'
+        default: 'https://github.com/KPR-MAN/android_device_xiaomi_lake'
       DEVICE_TREE_BRANCH:
         description: 'Custom Recovery Tree Branch'
         required: true
