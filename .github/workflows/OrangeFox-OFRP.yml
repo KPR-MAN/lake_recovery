@@ -81,9 +81,10 @@ jobs:
         export USE_CCACHE=1
         export CCACHE_EXEC=/usr/bin/ccache
         sed -i 's/return sandboxConfig\.working/return false/g' build/soong/ui/build/sandbox_linux.go
+        # must be set before envsetup, which sources vendorsetup.sh
+        export FOX_BUILD_DEVICE="$DEVICE_NAME"
         source build/envsetup.sh
         export ALLOW_MISSING_DEPENDENCIES=true
-        export FOX_BUILD_DEVICE="$DEVICE_NAME"
         set -e
         lunch ${MAKEFILE_NAME}-eng && mka adbd ${BUILD_TARGET}image
 
