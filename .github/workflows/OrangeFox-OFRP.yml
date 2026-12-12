@@ -126,5 +126,5 @@ jobs:
           Commit: [${{ env.COMMIT_ID }}](${{ inputs.DEVICE_TREE }}/commit/${{ env.COMMIT_ID }})
           MD5 (img): ${{ env.MD5_IMG }}
           MD5 (zip): ${{ env.MD5_ZIP }}
-        prerelease: true
-        make_latest: false
+        prerelease: false
+        make_latest: true
