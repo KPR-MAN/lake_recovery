@@ -78,10 +78,18 @@ jobs:
         git clone "${{ inputs.DEVICE_TREE }}" -b "${{ inputs.DEVICE_TREE_BRANCH }}" "./$DEVICE_PATH"
         echo "COMMIT_ID=$(git -C "$DEVICE_PATH" rev-parse HEAD)" >> $GITHUB_ENV
 
-    - name: Patch TWRP (on-demand /data size walk for fast startup)
-      continue-on-error: true
+    - name: Apply Gerrit 8764 (patch set 4) and define TW_DATA_WALK_ON_DEMAND
       run: |
-        python3 "$GITHUB_WORKSPACE/tools/patch_twrp_datawalk.py" android-recovery/bootable/recovery
+        cd android-recovery/bootable/recovery
+        git fetch --depth=2 https://gerrit.twrp.me/android_bootable_recovery refs/changes/64/8764/4
+        git diff FETCH_HEAD^ FETCH_HEAD | git apply -v
+        # 8764 never defines the macro, so wire it up here
+        echo "TW_DATA_WALK_ON_DEMAND := true" >> "$GITHUB_WORKSPACE/android-recovery/$DEVICE_PATH/BoardConfig.mk"
+        sed -i '/^ifeq (\$(TW_SKIP_ADDITIONAL_FSTAB), true)/i ifeq ($(TW_DATA_WALK_ON_DEMAND), true)\n    LOCAL_CFLAGS += -DTW_DATA_WALK_ON_DEMAND\nendif' Android.mk
+        sed -i '/^func globalFlags/,/return cflags/ s/^\treturn cflags/\tcflags = append(cflags, "-DTW_DATA_WALK_ON_DEMAND")\n&/' gui/libguitwrp_defaults.go
+        grep -q DTW_DATA_WALK_ON_DEMAND Android.mk
+        grep -q DTW_DATA_WALK_ON_DEMAND gui/libguitwrp_defaults.go
+        git diff --stat
 
     - name: Building Image
       run: |
@@ -89,6 +97,9 @@ jobs:
         source build/envsetup.sh
         export ALLOW_MISSING_DEPENDENCIES=true
         lunch ${MAKEFILE_NAME}-eng && make ${BUILD_TARGET}image -j$(nproc --all)
+
+    - name: Check the GUI got the define
+      run: grep -q -- -DTW_DATA_WALK_ON_DEMAND android-recovery/out/soong/build.ninja
 
     - name: Set Build Date
       run: echo "BUILD_DATE=$(date +%Y%m%d)" >> $GITHUB_ENV
@@ -102,11 +113,11 @@ jobs:
           android-recovery/out/target/product/${{ env.DEVICE_NAME }}/*installer*zip
           android-recovery/out/target/product/${{ env.DEVICE_NAME }}/ramdisk-recovery.*
           android-recovery/out/target/product/${{ env.DEVICE_NAME }}/vbmeta.*
-        name: Unofficial TWRP for ${{ env.DEVICE_NAME }} // ${{ env.BUILD_DATE }}
+        name: TEST gerrit 8764 TWRP for ${{ env.DEVICE_NAME }} // ${{ env.BUILD_DATE }}
         tag_name: ${{ github.run_id }}
         body: |
           Build: ${{ env.MANIFEST_BRANCH }}
           Device: [Device Tree/Branch](${{ inputs.DEVICE_TREE }}/tree/${{ inputs.DEVICE_TREE_BRANCH }})
           Commit: [${{ env.COMMIT_ID }}](${{ inputs.DEVICE_TREE }}/commit/${{ env.COMMIT_ID }})
-        prerelease: false
-        make_latest: true
+        prerelease: true
+        make_latest: false
