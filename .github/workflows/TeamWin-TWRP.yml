@@ -70,7 +70,7 @@ jobs:
     - name: Repo Sync
       run: |
         cd android-recovery
-        repo sync -c -j16 --force-sync --no-tags --no-clone-bundle --optimized-fetch --prune
+        for i in 1 2 3 4 5; do repo sync -c -j4 --force-sync --no-tags --no-clone-bundle --optimized-fetch --prune && break; [ $i = 5 ] && exit 1; sleep $((i*120)); done
 
     - name: Clone Device Tree
       run: |
@@ -78,7 +78,7 @@ jobs:
         git clone "${{ inputs.DEVICE_TREE }}" -b "${{ inputs.DEVICE_TREE_BRANCH }}" "./$DEVICE_PATH"
         echo "COMMIT_ID=$(git -C "$DEVICE_PATH" rev-parse HEAD)" >> $GITHUB_ENV
 
-    - name: Apply Gerrit 8764 (patch set 4) and define TW_DATA_WALK_ON_DEMAND
+    - name: Apply Gerrit 8764 PS5
       run: |
         cd android-recovery/bootable/recovery
         git fetch --depth=2 https://gerrit.twrp.me/android_bootable_recovery refs/changes/64/8764/4
