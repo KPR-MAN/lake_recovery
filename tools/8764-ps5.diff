@@ -1,0 +1,32 @@
+diff --git a/Android.mk b/Android.mk
+index 383adca..362a919 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -459,6 +459,9 @@ endif
+ ifeq ($(TW_ENABLE_BLKDISCARD), true)
+     LOCAL_CFLAGS += -DTW_ENABLE_BLKDISCARD
+ endif
++ifeq ($(TW_DATA_WALK_ON_DEMAND), true)
++    LOCAL_CFLAGS += -DTW_DATA_WALK_ON_DEMAND
++endif
+ ifeq ($(TW_SKIP_ADDITIONAL_FSTAB), true)
+     LOCAL_CFLAGS += -DTW_SKIP_ADDITIONAL_FSTAB
+ endif
+diff --git a/gui/action.cpp b/gui/action.cpp
+index 0f52372..73c1e4d 100755
+--- a/gui/action.cpp
++++ b/gui/action.cpp
+@@ -1240,13 +1240,9 @@ int GUIAction::refreshsizes(std::string arg __unused)
+ 	if (simulate) {
+ 		simulate_progress_bar();
+ 	} else {
+-#ifdef TW_DATA_WALK_ON_DEMAND
+ 		TWPartition::Full_Data_Walk = true;
+-#endif
+ 		PartitionManager.Update_System_Details();
+-#ifdef TW_DATA_WALK_ON_DEMAND
+ 		TWPartition::Full_Data_Walk = false;
+-#endif
+ 	}
+ 	operation_end(0);
+ 	return 0;

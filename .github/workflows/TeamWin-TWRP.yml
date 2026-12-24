@@ -83,12 +83,9 @@ jobs:
         cd android-recovery/bootable/recovery
         git fetch --depth=2 https://gerrit.twrp.me/android_bootable_recovery refs/changes/64/8764/4
         git diff FETCH_HEAD^ FETCH_HEAD | git apply -v
-        # 8764 never defines the macro, so wire it up here
+        git apply -v "$GITHUB_WORKSPACE/tools/8764-ps5.diff"
+        # the diff above is PS5 minus PS4
         echo "TW_DATA_WALK_ON_DEMAND := true" >> "$GITHUB_WORKSPACE/android-recovery/$DEVICE_PATH/BoardConfig.mk"
-        sed -i '/^ifeq (\$(TW_SKIP_ADDITIONAL_FSTAB), true)/i ifeq ($(TW_DATA_WALK_ON_DEMAND), true)\n    LOCAL_CFLAGS += -DTW_DATA_WALK_ON_DEMAND\nendif' Android.mk
-        sed -i '/^func globalFlags/,/return cflags/ s/^\treturn cflags/\tcflags = append(cflags, "-DTW_DATA_WALK_ON_DEMAND")\n&/' gui/libguitwrp_defaults.go
-        grep -q DTW_DATA_WALK_ON_DEMAND Android.mk
-        grep -q DTW_DATA_WALK_ON_DEMAND gui/libguitwrp_defaults.go
         git diff --stat
 
     - name: Building Image
@@ -97,9 +94,6 @@ jobs:
         source build/envsetup.sh
         export ALLOW_MISSING_DEPENDENCIES=true
         lunch ${MAKEFILE_NAME}-eng && make ${BUILD_TARGET}image -j$(nproc --all)
-
-    - name: Check the GUI got the define
-      run: grep -q -- -DTW_DATA_WALK_ON_DEMAND android-recovery/out/soong/build.ninja
 
     - name: Set Build Date
       run: echo "BUILD_DATE=$(date +%Y%m%d)" >> $GITHUB_ENV
